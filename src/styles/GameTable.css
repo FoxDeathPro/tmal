@@ -1,0 +1,994 @@
+/* ==================== NOUVEAU LAYOUT TAMALOU ==================== */
+
+.game-table {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1a1c38 0%, #2d1b4e 100%);
+}
+
+/* ==================== HEADER ==================== */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+  z-index: 100;
+  flex-shrink: 0;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+}
+
+/* Infos partie (gauche) */
+.game-info {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+}
+
+.game-info-text {
+  color: white;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.game-info-text span {
+  opacity: 0.8;
+}
+
+/* Actions (droite) */
+.game-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-fullscreen {
+  background: rgba(138, 43, 226, 0.8);
+  color: white;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-danger {
+  background: rgba(220, 20, 60, 0.8);
+  color: white;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* ==================== MAIN LAYOUT ==================== */
+.game-area {
+  height: calc(100vh - 50px);
+  min-height: calc(100vh - 50px);
+  max-height: calc(100vh - 50px);
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  grid-template-rows: 55% 45%;
+  gap: 15px;
+  padding: 15px;
+  overflow: hidden;
+  align-items: start;
+}
+
+/* ==================== VOTRE JEU (Gauche) ==================== */
+.my-cards-zone {
+  grid-column: 1;
+  grid-row: 1;
+  background: rgba(138, 43, 226, 0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(138, 43, 226, 0.4);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.my-cards-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.my-cards-title-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.my-cards-title-score {
+  font-size: 12px;
+  color: white;
+  background: rgba(138, 43, 226, 0.5);
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.my-cards-score {
+  display: none;
+}
+
+/* Grille de cartes - HORIZONTAL (vers la droite) - RÉDUITE ET CENTRÉE */
+.my-cards-grid {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(auto-fit, 70px);
+  grid-template-rows: repeat(2, 98px);
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px;
+  justify-content: center;
+  align-content: center;
+  min-height: 0;
+}
+
+.my-cards-grid::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.my-cards-grid::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.my-cards-grid::-webkit-scrollbar-thumb {
+  background: rgba(138, 43, 226, 0.6);
+  border-radius: 3px;
+}
+
+.my-card-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Bouton Tamalou - RÉDUIT */
+.btn-tamalou {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, rgba(220, 20, 60, 0.9), rgba(138, 43, 226, 0.9));
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 15px rgba(220, 20, 60, 0.4);
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.btn-tamalou:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 25px rgba(220, 20, 60, 0.6);
+}
+
+.btn-tamalou:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tamalou-icon {
+  font-size: 18px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* ==================== ZONE CENTRE (Haut droite) ==================== */
+.center-zone {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* Bloc principal (pioche, défausse, timer) - DIVISÉ EN 2 */
+.main-game-block {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(138, 43, 226, 0.3);
+  border-radius: 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Header du bloc principal (même hauteur que le titre joueur) */
+.main-game-block-header {
+  height: auto;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px;
+  background: rgba(138, 43, 226, 0.1);
+  border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+  flex-shrink: 0;
+  gap: 20px;
+}
+
+/* Body du bloc principal (prend le reste) */
+.main-game-block-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+/* Info joueur actif - Dans le header, inline avec timer et actions */
+.current-player-info {
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-shrink: 0;
+}
+
+.current-player-name {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.current-player-timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8a2be2;
+  white-space: nowrap;
+}
+
+.timer-icon {
+  font-size: 18px;
+  animation: rotate 2s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Action en cours - Dans le header, inline, width auto */
+.current-action {
+  text-align: center;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 16px;
+  background: rgba(138, 43, 226, 0.2);
+  border: 2px solid rgba(138, 43, 226, 0.4);
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Pioche et Défausse */
+.decks-container {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.deck-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  height: 100%;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.deck-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.deck-label.pioche {
+  background: rgba(34, 139, 34, 0.3);
+  border: 2px solid rgba(34, 139, 34, 0.6);
+}
+
+.deck-label.defausse {
+  background: rgba(220, 20, 60, 0.3);
+  border: 2px solid rgba(220, 20, 60, 0.6);
+}
+
+.deck-card-wrapper {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 100%;
+  max-height: calc(100% - 80px);
+}
+
+.deck-card-wrapper:hover {
+  transform: translateY(-5px);
+}
+
+/* Les cartes à l'intérieur prennent toute la hauteur */
+.deck-card-wrapper .card,
+.deck-card-wrapper > div,
+.deck-card-wrapper .card > *,
+.deck-card-wrapper .card-svg-container,
+.deck-card-wrapper .card img,
+.deck-card-wrapper .card svg {
+  height: 100% !important;
+  width: auto !important;
+  max-height: 100%;
+  max-width: 100%;
+  aspect-ratio: 5/7;
+  object-fit: contain;
+}
+
+.deck-count {
+  font-size: 12px;
+  color: white;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Badge de points pour la défausse (même style que deck-count) */
+.card-points-display {
+  font-size: 12px;
+  color: white;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.deck-card-wrapper .card-value-badge,
+.deck-card-wrapper .card-power-badge {
+  display: none !important;
+}
+
+/* Action en cours */
+.current-action {
+  text-align: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  background: rgba(138, 43, 226, 0.2);
+  border: 2px solid rgba(138, 43, 226, 0.4);
+  border-radius: 12px;
+}
+
+/* ==================== ADVERSAIRES (Bas - toute la largeur - 45% hauteur) ==================== */
+.opponents-zone {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 5px;
+  height: 100%;
+  max-height: 100%;
+  justify-content: center;
+  align-items: center;
+}
+
+.opponents-zone::-webkit-scrollbar {
+  height: 6px;
+}
+
+.opponents-zone::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.opponents-zone::-webkit-scrollbar-thumb {
+  background: rgba(34, 139, 34, 0.6);
+  border-radius: 3px;
+}
+
+.opponent-box {
+  min-width: 200px;
+  max-width: 350px;
+  flex: 1;
+  background: rgba(34, 139, 34, 0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(34, 139, 34, 0.3);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+
+.opponent-box.is-active {
+  border-color: rgba(138, 43, 226, 0.6);
+  box-shadow: 0 0 20px rgba(138, 43, 226, 0.4);
+}
+
+.opponent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.opponent-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.opponent-score {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(138, 43, 226, 0.3);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* Grille cartes adversaires */
+.opponent-cards {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+  align-content: start;
+  flex: 1;
+  overflow: visible;
+  padding: 5px;
+}
+
+/* 1-4 cartes : 2 colonnes */
+.opponent-cards[data-card-count="1"],
+.opponent-cards[data-card-count="2"],
+.opponent-cards[data-card-count="3"],
+.opponent-cards[data-card-count="4"] {
+  grid-template-columns: repeat(2, 70px);
+  grid-auto-rows: 98px;
+  gap: 8px;
+}
+
+/* 5-6 cartes : 3 colonnes */
+.opponent-cards[data-card-count="5"],
+.opponent-cards[data-card-count="6"] {
+  grid-template-columns: repeat(3, 70px);
+  grid-auto-rows: 98px;
+  gap: 8px;
+}
+
+/* 7-9 cartes : 3 colonnes avec légère superposition */
+.opponent-cards[data-card-count="7"],
+.opponent-cards[data-card-count="8"],
+.opponent-cards[data-card-count="9"] {
+  grid-template-columns: repeat(3, 70px);
+  grid-auto-rows: 80px;
+  gap: 8px;
+}
+
+/* 10+ cartes : 3 colonnes avec superposition plus forte */
+.opponent-cards[data-card-count="10"],
+.opponent-cards[data-card-count="11"],
+.opponent-cards[data-card-count="12"],
+.opponent-cards[data-card-count="13"],
+.opponent-cards[data-card-count="14"],
+.opponent-cards[data-card-count="15"],
+.opponent-cards[data-card-count="16"],
+.opponent-cards[data-card-count="17"],
+.opponent-cards[data-card-count="18"],
+.opponent-cards[data-card-count="19"],
+.opponent-cards[data-card-count="20"] {
+  grid-template-columns: repeat(3, 70px);
+  grid-auto-rows: 70px;
+  gap: 8px;
+}
+
+.opponent-card-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ==================== MODAL CARTE PIOCHÉE (JOKER STYLE) ==================== */
+.drawn-card-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+  padding: 40px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.drawn-card-content {
+  position: relative;
+  perspective: 2000px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.drawn-card-3d {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 80vh;
+  max-height: 700px;
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawn-card-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* La carte à l'intérieur prend toute la hauteur */
+.drawn-card-inner .card,
+.drawn-card-inner > div {
+  height: 100% !important;
+  width: auto !important;
+  max-height: 100%;
+  aspect-ratio: 5/7;
+  object-fit: contain;
+}
+
+.drawn-card-inner .card img,
+.drawn-card-inner .card svg,
+.drawn-card-inner .card-svg-container {
+  height: 100% !important;
+  width: auto !important;
+}
+
+/* Effet 3D au hover */
+.drawn-card-3d {
+  transform: rotateX(var(--rotate-x, 0deg)) rotateY(var(--rotate-y, 0deg));
+}
+
+/* Boutons d'action */
+.drawn-card-actions {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.drawn-card-actions .btn {
+  padding: 18px 50px;
+  font-size: 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.btn-exchange {
+  background: linear-gradient(135deg, rgba(138, 43, 226, 0.95), rgba(75, 0, 130, 0.95));
+  color: white;
+  border: 2px solid rgba(138, 43, 226, 0.8);
+}
+
+.btn-discard {
+  background: linear-gradient(135deg, rgba(220, 20, 60, 0.95), rgba(139, 0, 0, 0.95));
+  color: white;
+  border: 2px solid rgba(220, 20, 60, 0.8);
+}
+
+.drawn-card-actions .btn:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.drawn-card-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==================== RESPONSIVE ==================== */
+/* Tout scale proportionnellement - TOUJOURS 2 COLONNES */
+
+/* GRANDS ÉCRANS EN HAUTEUR (> 900px) - Cartes joueur plus grandes */
+@media (min-height: 900px) {
+  .my-cards-grid {
+    grid-template-columns: repeat(auto-fit, 90px);
+    grid-template-rows: repeat(2, 126px);
+    gap: 10px;
+  }
+  
+  /* Les cartes pioche/défausse prennent déjà toute la hauteur automatiquement */
+}
+
+/* Écrans moyens (1400px - 1600px) */
+@media (max-width: 1600px) and (min-width: 1401px) {
+  .game-area {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+/* Écrans moyens (1200px - 1400px) */
+@media (max-width: 1400px) and (min-width: 1201px) {
+  .game-area {
+    grid-template-columns: 320px 1fr;
+  }
+}
+
+/* Écrans moyens-petits (1000px - 1200px) */
+@media (max-width: 1200px) and (min-width: 1001px) {
+  .game-area {
+    grid-template-columns: 300px 1fr;
+    gap: 12px;
+  }
+  
+  .opponent-box {
+    min-width: 180px;
+  }
+}
+
+/* Écrans petits (800px - 1000px) */
+@media (max-width: 1000px) and (min-width: 801px) {
+  .game-area {
+    grid-template-columns: 280px 1fr;
+    gap: 10px;
+  }
+  
+  .my-cards-zone {
+    padding: 15px;
+  }
+  
+  .main-game-block {
+    padding: 15px;
+  }
+  
+  .opponent-box {
+    min-width: 160px;
+  }
+}
+
+/* Tablettes (600px - 800px) */
+@media (max-width: 800px) and (min-width: 601px) {
+  .game-header {
+    padding: 6px 15px;
+    height: 45px;
+  }
+  
+  .game-info-text {
+    font-size: 11px;
+  }
+  
+  .btn {
+    padding: 4px 10px;
+    font-size: 10px;
+  }
+  
+  .game-area {
+    grid-template-columns: 250px 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+  
+  .my-cards-zone {
+    padding: 12px;
+  }
+  
+  .opponent-box {
+    min-width: 140px;
+    padding: 10px;
+  }
+}
+
+/* Mobile (max 600px) - layout vertical seulement ici */
+@media (max-width: 600px) {
+  .game-header {
+    flex-direction: column;
+    height: auto;
+    padding: 8px;
+    gap: 8px;
+  }
+  
+  .game-info {
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .game-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .btn {
+    flex: 1;
+    padding: 8px;
+    font-size: 10px;
+  }
+  
+  .game-area {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    gap: 10px;
+    padding: 10px;
+  }
+  
+  .my-cards-zone {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  
+  .center-zone {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .opponents-zone {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  
+  .my-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    grid-auto-flow: row;
+  }
+  
+  .opponent-box {
+    min-width: 120px;
+  }
+}
+/* ==================== MODE ÉCHANGE ==================== */
+
+/* Container mode échange */
+.exchange-selection-container {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+  max-width: 1200px;
+  height: 80vh;
+  max-height: 700px;
+}
+
+/* Partie gauche : Carte piochée */
+.exchange-left {
+  flex: 0 0 280px;  /* Un peu plus large pour medium */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;  /* Centre verticalement */
+  gap: 20px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 20px;
+  border: 2px solid rgba(138, 43, 226, 0.3);
+}
+
+.exchange-label {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+/* Partie droite : Sélection carte */
+.exchange-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 30px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 20px;
+  border: 2px solid rgba(138, 43, 226, 0.3);
+  overflow: auto;
+}
+
+/* Grille des cartes */
+.exchange-cards-grid {
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  grid-auto-flow: column;
+  gap: 15px;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px;
+  align-items: center;
+  justify-items: center;  /* Centre horizontalement les cartes */
+  justify-content: center;  /* Centre la grille */
+}
+
+/* Carte dans la grille */
+.exchange-card-wrapper {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exchange-card-wrapper.selected {
+  transform: translateY(-10px);
+}
+
+.exchange-card-wrapper.selected::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 3px solid #4caf50;
+  border-radius: 12px;
+  pointer-events: none;
+  box-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+}
+
+/* Indicateur de sélection */
+.selection-indicator {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 30px;
+  height: 30px;
+  background: #4caf50;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 2px 10px rgba(76, 175, 80, 0.5);
+  z-index: 10;
+}
+
+/* Bouton confirmer */
+.btn-confirm-exchange {
+  padding: 18px 50px;
+  font-size: 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #4caf50, #45a049);
+  color: white;
+  border: 2px solid #4caf50;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.btn-confirm-exchange:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(76, 175, 80, 0.5);
+}
+
+.btn-confirm-exchange:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive mode échange */
+@media (max-width: 768px) {
+  .exchange-selection-container {
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+  }
+  
+  .exchange-left {
+    flex: 0 0 auto;
+  }
+  
+  .exchange-right {
+    flex: 1;
+    min-height: 400px;
+  }
+}

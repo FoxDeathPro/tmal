@@ -1,0 +1,40 @@
+/* Overlay pour l'animation */
+.card-swap-animation-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+  perspective: 2000px;
+}
+
+/* Carte qui s'anime */
+.animated-card-wrapper {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Texte informatif */
+.swap-info-text {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px 40px;
+  border-radius: 15px;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(138, 43, 226, 0.6);
+  z-index: 10000;
+}
+
+.swap-info-text strong {
+  color: #8a2be2;
+}

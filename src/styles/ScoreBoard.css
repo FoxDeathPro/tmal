@@ -1,0 +1,259 @@
+.scoreboard-modal {
+  background: rgba(26, 26, 46, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  max-width: 700px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.scoreboard-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.scoreboard-table {
+  width: 100%;
+}
+
+.scoreboard-header-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 100px 120px;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(138, 43, 226, 0.15);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scoreboard-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scoreboard-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 100px 120px;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.scoreboard-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(138, 43, 226, 0.3);
+  transform: translateX(4px);
+}
+
+.col-rank {
+  display: flex;
+  justify-content: center;
+}
+
+.rank-badge {
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-badge.rank-1,
+.rank-badge.rank-2,
+.rank-badge.rank-3 {
+  animation: pulse 2s infinite;
+}
+
+.col-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-name-score {
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+}
+
+.col-cards {
+  display: flex;
+  justify-content: center;
+}
+
+.card-count-badge {
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.col-score {
+  display: flex;
+  justify-content: center;
+}
+
+.score-badge {
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.score-badge.score-success {
+  background: rgba(46, 204, 113, 0.2);
+  border: 1px solid rgba(46, 204, 113, 0.4);
+  color: #7bed9f;
+}
+
+.score-badge.score-warning {
+  background: rgba(243, 156, 18, 0.2);
+  border: 1px solid rgba(243, 156, 18, 0.4);
+  color: #f8c291;
+}
+
+.score-badge.score-danger {
+  background: rgba(231, 76, 60, 0.2);
+  border: 1px solid rgba(231, 76, 60, 0.4);
+  color: #ff6b6b;
+}
+
+.scoreboard-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.score-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.info-icon {
+  font-size: 18px;
+}
+
+/* Scrollbar */
+.scoreboard-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scoreboard-body::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 3px;
+}
+
+.scoreboard-body::-webkit-scrollbar-thumb {
+  background: rgba(138, 43, 226, 0.5);
+  border-radius: 3px;
+}
+
+.scoreboard-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(138, 43, 226, 0.7);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .scoreboard-modal {
+    max-width: 100%;
+    max-height: 95vh;
+  }
+
+  .scoreboard-body {
+    padding: 16px;
+  }
+
+  .scoreboard-header-row {
+    grid-template-columns: 60px 1fr 80px 100px;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .scoreboard-row {
+    grid-template-columns: 60px 1fr 80px 100px;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .rank-badge {
+    font-size: 20px;
+  }
+
+  .player-name-score {
+    font-size: 14px;
+  }
+
+  .card-count-badge {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .score-badge {
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+
+  .score-info {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .scoreboard-header-row {
+    grid-template-columns: 50px 1fr 70px 90px;
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .scoreboard-row {
+    grid-template-columns: 50px 1fr 70px 90px;
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .rank-badge {
+    font-size: 18px;
+  }
+
+  .player-avatar-small {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .player-name-score {
+    font-size: 13px;
+  }
+
+  .card-count-badge {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .score-badge {
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+}
