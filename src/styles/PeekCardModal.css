@@ -1,0 +1,54 @@
+/* Overlay plein écran */
+.peek-card-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 11000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Container */
+.peek-card-container {
+  text-align: center;
+  padding: 40px;
+}
+
+/* Titre */
+.peek-card-title {
+  font-size: 48px;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 40px;
+  text-shadow: 0 4px 20px rgba(255, 255, 255, 0.5);
+}
+
+/* Affichage de la carte */
+.peek-card-display {
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Timer */
+.peek-card-timer {
+  font-size: 36px;
+  font-weight: 700;
+  color: #ffd700;
+  text-shadow: 0 2px 10px rgba(255, 215, 0, 0.8);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .peek-card-title {
+    font-size: 32px;
+  }
+  
+  .peek-card-timer {
+    font-size: 28px;
+  }
+}

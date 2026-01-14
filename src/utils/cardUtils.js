@@ -1,6 +1,6 @@
-// Utilités pour les cartes du jeu Tamalou
+// Utilités pour les cartes du jeu Tamalou - ADAPTÉ pour card.value
 
-// Valeurs des cartes
+// Valeurs des cartes (pour référence, mais les points viennent du backend maintenant)
 export const CARD_VALUES = {
   'A': 1,
   '2': 2,
@@ -15,7 +15,8 @@ export const CARD_VALUES = {
   'J': 10,
   'Q': 10,
   'K_BLACK': 15,  // Roi noir (♠♣)
-  'K_RED': 0      // Roi rouge (♥♦)
+  'K_RED': 0,     // Roi rouge (♥♦)
+  'JOKER': -1
 };
 
 // Symboles des cartes
@@ -23,7 +24,8 @@ export const SUITS = {
   HEARTS: '♥',
   DIAMONDS: '♦',
   CLUBS: '♣',
-  SPADES: '♠'
+  SPADES: '♠',
+  JOKER: '🃏'
 };
 
 export const SUIT_NAMES = {
@@ -41,53 +43,68 @@ export const SUIT_COLORS = {
   [SUITS.SPADES]: 'black'
 };
 
+// Obtenir la couleur d'une carte (red ou black)
+export const getCardColor = (suit) => {
+  return SUIT_COLORS[suit] || 'black';
+};
+
 // Obtenir la valeur en points d'une carte
+// NOTE: Maintenant les points viennent directement de card.points du backend !
 export const getCardValue = (card) => {
   if (!card) return 0;
   
-  const { rank, suit } = card;
+  // Si la carte a déjà un champ points (depuis le backend), l'utiliser
+  if (card.points !== undefined) {
+    return card.points;
+  }
+  
+  // Sinon, calculer (pour compatibilité)
+  const { value, suit } = card;
+  
+  // Joker
+  if (value === 'JOKER') return -1;
   
   // Roi rouge (♥♦)
-  if (rank === 'K' && (suit === SUITS.HEARTS || suit === SUITS.DIAMONDS)) {
+  if (value === 'K' && (suit === SUITS.HEARTS || suit === SUITS.DIAMONDS)) {
     return 0;
   }
   
   // Roi noir (♠♣)
-  if (rank === 'K' && (suit === SUITS.CLUBS || suit === SUITS.SPADES)) {
+  if (value === 'K' && (suit === SUITS.CLUBS || suit === SUITS.SPADES)) {
     return 15;
   }
   
   // Valet et Dame
-  if (rank === 'J' || rank === 'Q') {
+  if (value === 'J' || value === 'Q') {
     return 10;
   }
   
   // As
-  if (rank === 'A') {
+  if (value === 'A') {
     return 1;
   }
   
   // Cartes numériques
-  return parseInt(rank);
+  return parseInt(value);
 };
 
 // Vérifier si une carte a un pouvoir spécial
 export const hasSpecialPower = (card) => {
   if (!card) return false;
-  const { rank, suit } = card;
+  const { value, suit } = card; // Utilise value au lieu de rank
   
   // Valet rouge : échange de cartes
-  if (rank === 'J' && (suit === SUITS.HEARTS || suit === SUITS.DIAMONDS)) {
+  if (value === 'J' && (suit === SUITS.HEARTS || suit === SUITS.DIAMONDS)) {
     return 'EXCHANGE';
   }
   
   // Valet noir : ajouter une carte à un adversaire
-  if (rank === 'J' && (suit === SUITS.CLUBS || suit === SUITS.SPADES)) {
+  if (value === 'J' && (suit === SUITS.CLUBS || suit === SUITS.SPADES)) {
     return 'ADD_CARD';
   }
   
   // Reine : regarder une carte
-  if (rank === 'Q') {
+  if (value === 'Q') {
     return 'PEEK';
   }
   
@@ -98,7 +115,7 @@ export const hasSpecialPower = (card) => {
 export const getPowerDescription = (power) => {
   const descriptions = {
     'EXCHANGE': 'Échanger deux cartes',
-    'ADD_CARD': 'Ajouter une carte à un adversaire',
+    'ADD_CARD': 'Ajouter une carte',
     'PEEK': 'Regarder une carte'
   };
   return descriptions[power] || '';
@@ -111,20 +128,34 @@ export const createDeck = () => {
   const deck = [];
   
   for (const suit of suits) {
-    for (const rank of ranks) {
+    for (const value of ranks) { // Utilise value au lieu de rank
       deck.push({
-        rank,
+        value, // Au lieu de rank
         suit,
-        id: `${rank}_${suit}`,
-        value: getCardValue({ rank, suit })
+        id: `${value}_${suit}`,
+        points: getCardValue({ value, suit })
       });
     }
   }
   
+  // Ajouter 2 Jokers
+  deck.push({
+    value: 'JOKER',
+    suit: SUITS.JOKER,
+    id: 'JOKER_1',
+    points: -1
+  });
+  deck.push({
+    value: 'JOKER',
+    suit: SUITS.JOKER,
+    id: 'JOKER_2',
+    points: -1
+  });
+  
   return deck;
 };
 
-// Mélanger un paquet de cartes (algorithme Fisher-Yates)
+// Mélanger un paquet
 export const shuffleDeck = (deck) => {
   const shuffled = [...deck];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -135,32 +166,12 @@ export const shuffleDeck = (deck) => {
 };
 
 // Calculer le score total d'une main
-export const calculateHandScore = (cards) => {
-  if (!cards || cards.length === 0) return 0;
-  return cards.reduce((total, card) => total + getCardValue(card), 0);
+export const calculateHandScore = (hand) => {
+  if (!hand || !Array.isArray(hand)) return 0;
+  return hand.reduce((total, card) => total + getCardValue(card), 0);
 };
 
-// Vérifier si deux cartes ont la même valeur (pour brûler)
-export const canBurnCard = (card1, card2) => {
-  if (!card1 || !card2) return false;
-  return card1.rank === card2.rank;
-};
-
-// Obtenir la couleur CSS pour une carte
-export const getCardColor = (suit) => {
-  return SUIT_COLORS[suit] || 'black';
-};
-
-// Formater le nom d'une carte pour l'affichage
-export const formatCardName = (card) => {
-  if (!card) return '';
-  const rankNames = {
-    'A': 'As',
-    'J': 'Valet',
-    'Q': 'Reine',
-    'K': 'Roi'
-  };
-  
-  const rankName = rankNames[card.rank] || card.rank;
-  return `${rankName}${card.suit}`;
+// Vérifier si une main permet d'annoncer Tamalou
+export const canAnnounceTamalou = (hand) => {
+  return calculateHandScore(hand) <= 7;
 };

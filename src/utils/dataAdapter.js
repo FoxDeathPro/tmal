@@ -1,27 +1,14 @@
-// Adaptateur pour convertir les données du backend au format frontend
+// Adaptateur simplifié - Plus de transformation de carte !
 
-// Adapter une carte du backend
+// Les cartes arrivent déjà au bon format du backend
 export const adaptCard = (card) => {
-  if (!card) return null;
-  
-  return {
-    rank: card.value,
-    suit: card.suit,
-    id: `${card.value}_${card.suit}`,
-    value: calculateCardValue(card)
-  };
+  // Ne fait RIEN ! Renvoie la carte telle quelle
+  return card;
 };
 
-// Calculer la valeur en points d'une carte
+// Calculer la valeur en points d'une carte (pour compatibilité)
 const calculateCardValue = (card) => {
-  if (card.value === 'JOKER') return -1; // Joker = -1 point
-  if (card.value === 'K') {
-    // Roi = 0 point (tous les rois dans Tamalou)
-    return 0;
-  }
-  if (card.value === 'Q' || card.value === 'J') return 10;
-  if (card.value === 'A') return 1;
-  return parseInt(card.value);
+  return card.points; // Déjà calculé côté backend !
 };
 
 // Adapter un joueur du backend
@@ -32,7 +19,7 @@ export const adaptPlayer = (player, isCurrentUser = false) => {
     id: player.socketId,
     name: player.name,
     index: player.index,
-    cards: player.hand ? player.hand.map(adaptCard) : [],
+    cards: player.hand || [], // PAS de transformation ! Cartes déjà au bon format
     handCount: player.handCount || (player.hand ? player.hand.length : 0),
     revealedCards: player.revealedCards || [],
     isReady: player.isReady || false,
@@ -51,7 +38,7 @@ export const adaptRoom = (game) => {
     id: game.roomCode,
     name: `Partie ${game.roomCode}`,
     roomCode: game.roomCode,
-    isPrivate: false, // TODO: ajouter cette info côté backend si besoin
+    isPrivate: false,
     maxPlayers: game.maxPlayers || 6,
     hostId: host ? host.socketId : null,
     hostName: host ? host.name : 'Unknown',
@@ -79,35 +66,28 @@ export const adaptGameState = (gameState, currentUsername) => {
     initialPeekPhase: gameState.initialPeekPhase || false,
     playersReadyCount: gameState.playersReadyCount || 0,
     players: gameState.players.map(p => adaptPlayer(p, p.name === currentUsername)),
-    currentPlayerIndex: gameState.currentPlayerIndex,
-    currentPlayerId: gameState.players[gameState.currentPlayerIndex]?.socketId,
-    turnPhase: gameState.turnPhase,
-    lastDiscarded: adaptCard(gameState.topDiscardCard),
-    deckCount: gameState.deckCount,
-    drawnCard: gameState.drawnCard ? adaptCard(gameState.drawnCard) : null,
-    tamalouAnnounced: gameState.tamalouCalledBy !== null,
+    currentPlayerId: gameState.currentPlayerId || gameState.players[gameState.currentPlayerIndex]?.socketId,
+    currentPlayerIndex: gameState.currentPlayerIndex || 0,
+    turnPhase: gameState.turnPhase || 'draw',
+    topDiscardCard: gameState.topDiscardCard,
+    lastDiscarded: gameState.topDiscardCard, // Ajouter lastDiscarded pour compatibilité
+    deckCount: gameState.deckCount || 0,
+    drawnCard: gameState.drawnCard,
     tamalouCalledBy: gameState.tamalouCalledBy,
-    lastRoundStarted: gameState.lastRoundStarted,
-    discardPile: gameState.topDiscardCard ? [adaptCard(gameState.topDiscardCard)] : [],
-    currentRound: 1 // TODO: ajouter le numéro de manche côté backend si multi-manches
+    lastRoundStarted: gameState.lastRoundStarted || false,
+    currentRound: 1,
+    gameTime: '0 minutes'
   };
 };
 
-// Adapter la liste des joueurs connectés (pour le lobby)
-export const adaptPlayersList = (players) => {
-  if (!players || !Array.isArray(players)) return [];
-  
-  return players.map(player => ({
-    id: player.socketId || player.id,
-    username: player.name || player.username,
-    status: player.inGame ? 'in_game' : player.inRoom ? 'in_room' : 'online',
-    isHost: player.isHost || false
-  }));
+// Adapter la liste des salles
+export const adaptRoomsList = (rooms) => {
+  if (!rooms || !Array.isArray(rooms)) return [];
+  return rooms.map(adaptRoom).filter(r => r !== null);
 };
 
-// Adapter la liste des salles (pour le lobby)
-export const adaptRoomsList = (games) => {
-  if (!games || !Array.isArray(games)) return [];
-  
-  return games.map(game => adaptRoom(game));
+// Adapter la liste des joueurs
+export const adaptPlayersList = (players) => {
+  if (!players || !Array.isArray(players)) return [];
+  return players.map(p => adaptPlayer(p, false)).filter(p => p !== null);
 };

@@ -1,43 +1,55 @@
 class Deck {
   constructor() {
     this.cards = [];
-    this.initializeDeck();
+    this.createDeck();
+    this.shuffle();
   }
 
-  initializeDeck() {
-    const suits = ['♥', '♦', '♣', '♠']; // Symboles au lieu de noms anglais
+  // Calculer les points d'une carte
+  static getCardPoints(value, suit) {
+    if (value === 'JOKER') return -1;
+    if (value === 'K') {
+      // Roi rouge = 0, Roi noir = 15
+      if (suit === '♥' || suit === '♦') return 0;
+      if (suit === '♠' || suit === '♣') return 15;
+    }
+    if (value === 'Q' || value === 'J') return 10;
+    if (value === 'A') return 1;
+    return parseInt(value);
+  }
+
+  createDeck() {
+    const suits = ['♥', '♦', '♠', '♣'];
     const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-    
-    this.cards = [];
-    
-    // Créer les 52 cartes normales
+
+    // Créer toutes les cartes
     for (const suit of suits) {
       for (const value of values) {
         this.cards.push({
-          suit,
-          value,
-          id: `${value}_${suit}`
+          value: value,
+          suit: suit,
+          id: `${value}_${suit}`,
+          points: Deck.getCardPoints(value, suit)
         });
       }
     }
-    
-    // Ajouter les 2 Jokers (-1 point chacun)
+
+    // Ajouter 2 Jokers
     this.cards.push({
-      suit: 'JOKER',
       value: 'JOKER',
-      id: 'JOKER_1'
+      suit: '🃏',
+      id: 'JOKER_1',
+      points: -1
     });
     this.cards.push({
-      suit: 'JOKER',
       value: 'JOKER',
-      id: 'JOKER_2'
+      suit: '🃏',
+      id: 'JOKER_2',
+      points: -1
     });
-    
-    // Total : 54 cartes (52 + 2 Jokers)
   }
 
   shuffle() {
-    // Algorithme Fisher-Yates
     for (let i = this.cards.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
@@ -45,18 +57,15 @@ class Deck {
   }
 
   draw() {
-    if (this.cards.length === 0) {
-      return null;
-    }
     return this.cards.pop();
   }
 
-  size() {
-    return this.cards.length;
+  isEmpty() {
+    return this.cards.length === 0;
   }
 
-  reset() {
-    this.initializeDeck();
+  cardsLeft() {
+    return this.cards.length;
   }
 }
 

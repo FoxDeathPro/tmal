@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <!-- Gradient flamme -->
+    <linearGradient id="flameGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff4500"/>
+      <stop offset="30%" style="stop-color:#ff6b35"/>
+      <stop offset="60%" style="stop-color:#ffa500"/>
+      <stop offset="100%" style="stop-color:#ffdd00"/>
+    </linearGradient>
+    
+    <!-- Gradient flamme intérieure -->
+    <linearGradient id="flameInner" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff6b35"/>
+      <stop offset="50%" style="stop-color:#ffdd00"/>
+      <stop offset="100%" style="stop-color:#ffffcc"/>
+    </linearGradient>
+    
+    <!-- Glow effect -->
+    <filter id="flameGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feFlood flood-color="#ff6b35" flood-opacity="0.7"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Flamme principale gauche -->
+  <g filter="url(#flameGlow)">
+    <path fill="url(#flameGradient)" opacity="0.9">
+      <animate attributeName="d" dur="0.4s" repeatCount="indefinite"
+        values="M20,80 Q15,60 20,45 Q25,30 18,20 Q22,30 25,25 Q28,35 30,45 Q35,60 30,80 Z;
+                M20,80 Q12,58 18,42 Q24,28 20,15 Q25,28 28,22 Q32,32 32,45 Q38,62 30,80 Z;
+                M20,80 Q15,60 20,45 Q25,30 18,20 Q22,30 25,25 Q28,35 30,45 Q35,60 30,80 Z"/>
+    </path>
+    <path fill="url(#flameInner)" opacity="0.8">
+      <animate attributeName="d" dur="0.35s" repeatCount="indefinite"
+        values="M22,80 Q20,65 23,52 Q26,42 22,35 Q25,42 27,45 Q28,55 26,80 Z;
+                M22,80 Q18,63 22,50 Q26,40 23,32 Q27,40 28,43 Q30,53 26,80 Z;
+                M22,80 Q20,65 23,52 Q26,42 22,35 Q25,42 27,45 Q28,55 26,80 Z"/>
+    </path>
+  </g>
+  
+  <!-- Flamme centrale (plus grande) -->
+  <g filter="url(#flameGlow)">
+    <path fill="url(#flameGradient)" opacity="0.95">
+      <animate attributeName="d" dur="0.5s" repeatCount="indefinite"
+        values="M45,80 Q38,55 45,35 Q52,18 42,5 Q50,18 55,12 Q60,25 58,40 Q65,58 55,80 Z;
+                M45,80 Q35,52 42,32 Q50,15 45,2 Q52,15 58,8 Q63,22 60,38 Q68,55 55,80 Z;
+                M45,80 Q38,55 45,35 Q52,18 42,5 Q50,18 55,12 Q60,25 58,40 Q65,58 55,80 Z"/>
+    </path>
+    <path fill="url(#flameInner)" opacity="0.85">
+      <animate attributeName="d" dur="0.45s" repeatCount="indefinite"
+        values="M47,80 Q42,60 47,42 Q52,28 46,18 Q51,28 54,25 Q56,35 54,50 Q58,65 53,80 Z;
+                M47,80 Q40,58 46,40 Q52,25 48,15 Q53,25 56,22 Q58,32 55,48 Q60,63 53,80 Z;
+                M47,80 Q42,60 47,42 Q52,28 46,18 Q51,28 54,25 Q56,35 54,50 Q58,65 53,80 Z"/>
+    </path>
+  </g>
+  
+  <!-- Flamme droite -->
+  <g filter="url(#flameGlow)">
+    <path fill="url(#flameGradient)" opacity="0.9">
+      <animate attributeName="d" dur="0.45s" repeatCount="indefinite"
+        values="M70,80 Q65,60 70,45 Q75,30 68,20 Q72,30 75,25 Q78,35 80,45 Q85,60 80,80 Z;
+                M70,80 Q62,58 68,42 Q74,28 70,15 Q75,28 78,22 Q82,32 82,45 Q88,62 80,80 Z;
+                M70,80 Q65,60 70,45 Q75,30 68,20 Q72,30 75,25 Q78,35 80,45 Q85,60 80,80 Z"/>
+    </path>
+    <path fill="url(#flameInner)" opacity="0.8">
+      <animate attributeName="d" dur="0.4s" repeatCount="indefinite"
+        values="M72,80 Q70,65 73,52 Q76,42 72,35 Q75,42 77,45 Q78,55 76,80 Z;
+                M72,80 Q68,63 72,50 Q76,40 73,32 Q77,40 78,43 Q80,53 76,80 Z;
+                M72,80 Q70,65 73,52 Q76,42 72,35 Q75,42 77,45 Q78,55 76,80 Z"/>
+    </path>
+  </g>
+  
+  <!-- Petites étincelles -->
+  <g fill="#ffdd00" opacity="0.7">
+    <circle r="1.5">
+      <animate attributeName="cx" dur="0.8s" repeatCount="indefinite" values="25;28;25"/>
+      <animate attributeName="cy" dur="0.8s" repeatCount="indefinite" values="30;15;30"/>
+      <animate attributeName="opacity" dur="0.8s" repeatCount="indefinite" values="0;0.8;0"/>
+    </circle>
+    <circle r="1">
+      <animate attributeName="cx" dur="0.6s" repeatCount="indefinite" values="50;52;50"/>
+      <animate attributeName="cy" dur="0.6s" repeatCount="indefinite" values="20;5;20"/>
+      <animate attributeName="opacity" dur="0.6s" repeatCount="indefinite" values="0;0.9;0"/>
+    </circle>
+    <circle r="1.2">
+      <animate attributeName="cx" dur="0.7s" repeatCount="indefinite" values="75;72;75"/>
+      <animate attributeName="cy" dur="0.7s" repeatCount="indefinite" values="28;12;28"/>
+      <animate attributeName="opacity" dur="0.7s" repeatCount="indefinite" values="0;0.7;0"/>
+    </circle>
+  </g>
+</svg>

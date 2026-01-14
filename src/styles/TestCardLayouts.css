@@ -1,0 +1,263 @@
+/* Page de test - TestCardLayouts.css */
+
+.test-container {
+  padding: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.test-container h1 {
+  color: white;
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 2.5em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Légende */
+.test-legend {
+  background: rgba(255, 255, 255, 0.98);
+  border: 3px solid #ffd700;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+}
+
+.test-legend h3 {
+  color: #667eea;
+  margin: 0 0 15px 0;
+  font-size: 1.3em;
+}
+
+.legend-cards {
+  background: #f5f5f5;
+  padding: 15px;
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.95em;
+  line-height: 1.8;
+}
+
+.legend-cards strong {
+  color: #764ba2;
+}
+
+/* Sections */
+.test-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.test-section h2 {
+  color: #667eea;
+  margin-bottom: 25px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #667eea;
+}
+
+.test-section h3 {
+  color: #764ba2;
+  margin-bottom: 15px;
+}
+
+.test-section h4 {
+  color: #555;
+  margin: 20px 0 10px 0;
+  font-size: 1.1em;
+}
+
+/* Grid de tests */
+.test-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.test-item {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.test-item h3 {
+  margin-top: 0;
+  color: #667eea;
+  font-size: 1.2em;
+}
+
+.test-desc {
+  font-size: 0.85em;
+  color: #666;
+  font-style: italic;
+  margin: 5px 0 10px 0;
+}
+
+.section-desc {
+  color: #666;
+  font-style: italic;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+
+.card-display-wrapper {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(102, 126, 234, 0.05);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 15px 0;
+}
+
+/* Indices display */
+.indices-display {
+  background: #f5f5f5;
+  padding: 12px;
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9em;
+  color: #333;
+  margin-top: 15px;
+  word-break: break-all;
+}
+
+/* Player test */
+.player-test {
+  background: rgba(102, 126, 234, 0.05);
+  border-radius: 12px;
+  padding: 25px;
+  margin-top: 20px;
+}
+
+.test-subsection {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+  border: 2px solid #e0e0e0;
+}
+
+/* Cards row */
+.cards-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card-with-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-label {
+  background: #667eea;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.card-info {
+  font-weight: 600;
+  color: #555;
+  font-size: 1.1em;
+}
+
+/* Buttons */
+.test-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 8px;
+  font-size: 1.1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.test-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.test-button:active {
+  transform: translateY(0);
+}
+
+/* Modal preview */
+.modal-preview {
+  background: #f9f9f9;
+  border-left: 4px solid #667eea;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 4px;
+}
+
+.modal-preview h4 {
+  margin-top: 0;
+  color: #667eea;
+}
+
+.modal-preview p {
+  color: #666;
+  margin: 5px 0;
+}
+
+/* Order test */
+.order-test {
+  background: white;
+  border-radius: 8px;
+  padding: 30px;
+  margin-top: 20px;
+}
+
+.selection-info {
+  background: #e7f3ff;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+  font-size: 1.1em;
+  color: #333;
+}
+
+.selection-info strong {
+  color: #667eea;
+  font-size: 1.3em;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .test-container {
+    padding: 20px;
+  }
+  
+  .test-container h1 {
+    font-size: 1.8em;
+  }
+  
+  .test-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .cards-row {
+    gap: 10px;
+  }
+}

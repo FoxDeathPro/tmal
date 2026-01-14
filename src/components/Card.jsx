@@ -54,10 +54,10 @@ const Card = ({
   };
 
   // Convertir le rang en nom de fichier
-  const getRankFileName = (rank) => {
+  const getRankFileName = (value) => {
     // Si c'est déjà un nombre
-    if (typeof rank === 'number') {
-      return rank.toString(); // Pas de padStart, juste le nombre
+    if (typeof value === 'number') {
+      return value.toString();
     }
     
     // Si c'est une chaîne, mapper vers le bon format
@@ -82,7 +82,7 @@ const Card = ({
       'Roi': 'K'
     };
     
-    return rankMap[rank] || rankMap[rank?.toString()] || 'A';
+    return rankMap[value] || rankMap[value?.toString()] || 'A';
   };
 
   // Générer le chemin du SVG
@@ -90,13 +90,14 @@ const Card = ({
     if (!card) return null;
     
     // Cas spécial : Jokers
-    if (card.rank === 'JOKER' || card.suit === 'JOKER') {
-      const jokerNumber = card.value === 0 ? '1' : '2'; // Joker rouge (0 pts) = 1, Joker noir (15 pts) = 2
+    if (card.value === 'JOKER' || card.suit === '🃏') {
+      // Joker 1 ou 2 selon l'id
+      const jokerNumber = card.id === 'JOKER_1' ? '1' : '2';
       return `/cards/${theme}/jokers/${jokerNumber}.svg`;
     }
     
     const suitFolder = getSuitFolder(card.suit);
-    const rankFile = getRankFileName(card.rank);
+    const rankFile = getRankFileName(card.value); // CHANGÉ: utilise card.value au lieu de card.rank
     return `/cards/${theme}/${suitFolder}/${rankFile}.svg`;
   };
 
@@ -155,7 +156,7 @@ const Card = ({
         <div className="card-svg-container">
           <img 
             src={cardPath}
-            alt={`${card.rank} de ${card.suit}`}
+            alt={`${card.value} de ${card.suit}`}
             className="card-svg"
             onError={() => setSvgLoadError(true)}
           />
@@ -170,7 +171,7 @@ const Card = ({
 
           {/* Points de la carte par-dessus le SVG */}
           <div className="card-value-badge">
-            {card.value} {card.value === 1 ? 'pt' : 'pts'}
+            {card.points} {card.points === 1 ? 'pt' : 'pts'}
           </div>
         </div>
       ) : (
@@ -178,7 +179,7 @@ const Card = ({
         <div className={`card-front card-${color}`}>
           {/* Coin supérieur gauche */}
           <div className="card-corner top-left">
-            <div className="card-rank">{card.rank}</div>
+            <div className="card-rank">{card.value}</div>
             <div className="card-suit">{card.suit}</div>
           </div>
 
@@ -187,12 +188,12 @@ const Card = ({
             <div className={`card-suit-large ${power ? 'has-power' : ''}`}>
               {card.suit}
             </div>
-            <div className="card-rank-large">{card.rank}</div>
+            <div className="card-rank-large">{card.value}</div>
           </div>
 
           {/* Coin inférieur droit */}
           <div className="card-corner bottom-right">
-            <div className="card-rank">{card.rank}</div>
+            <div className="card-rank">{card.value}</div>
             <div className="card-suit">{card.suit}</div>
           </div>
 
@@ -206,7 +207,7 @@ const Card = ({
 
           {/* Points de la carte */}
           <div className="card-value-badge">
-            {card.value} {card.value === 1 ? 'pt' : 'pts'}
+            {card.points} {card.points === 1 ? 'pt' : 'pts'}
           </div>
 
           {/* Effet brillant au survol */}

@@ -7,7 +7,7 @@ import {
 } from '../utils/dataAdapter';
 
 // URL du backend
-const BACKEND_URL = 'https://urban-train-gx7vwqj4v69c9r59-3001.app.github.dev/';
+const BACKEND_URL = 'https://symmetrical-engine-7v9x5rj555gq3pqxr-3001.app.github.dev/';
 
 class GameService {
   constructor() {
@@ -211,6 +211,45 @@ class GameService {
       });
     });
 
+    // === BURN PHASE ===
+    
+    // Démarrage phase burn
+    this.socket.on('game:burnPhaseStart', (data) => {
+      console.log('[GameService] 🔥 Phase BURN démarrée:', data);
+      this.emit('burn_phase_start', {
+        card: adaptCard(data.card),
+        duration: data.duration
+      });
+    });
+    
+    // Fin phase burn
+    this.socket.on('game:burnPhaseEnd', () => {
+      console.log('[GameService] 🔥 Phase BURN terminée');
+      this.emit('burn_phase_end');
+    });
+    
+    // Carte brûlée avec succès
+    this.socket.on('game:cardBurned', (data) => {
+      console.log('[GameService] 🔥 Carte brûlée:', data);
+      this.emit('card_burned', {
+        playerSocketId: data.playerSocketId,
+        playerName: data.playerName,
+        card: adaptCard(data.card),
+        cardIndex: data.cardIndex
+      });
+    });
+    
+    // Burn échoué (pénalité)
+    this.socket.on('game:burnFailed', (data) => {
+      console.log('[GameService] ❌ Burn échoué:', data);
+      this.emit('burn_failed', {
+        playerSocketId: data.playerSocketId,
+        playerName: data.playerName,
+        attemptedCard: adaptCard(data.attemptedCard),
+        cardIndex: data.cardIndex
+      });
+    });
+
     // Tamalou annoncé
     this.socket.on('game:tamalouAnnounced', (data) => {
       console.log('[GameService] Tamalou annoncé:', data);
@@ -221,6 +260,29 @@ class GameService {
     this.socket.on('game:ended', (data) => {
       console.log('[GameService] Partie terminée:', data);
       this.emit('game_ended', data);
+    });
+
+    // === POUVOIRS ===
+    
+    // Pouvoir activé
+    this.socket.on('game:powerActivated', (data) => {
+      console.log('[GameService] 🃏 Pouvoir activé:', data);
+      this.emit('power_activated', {
+        powerType: data.powerType,
+        playerSocketId: data.playerSocketId,
+        playerName: data.playerName,
+        card: adaptCard(data.card)
+      });
+    });
+    
+    // Résultat du pouvoir PEEK
+    this.socket.on('game:powerPeekResult', (data) => {
+      console.log('[GameService] 👁️ Résultat PEEK:', data);
+      this.emit('power_peek_result', {
+        card: adaptCard(data.card),
+        targetPlayerId: data.targetPlayerId,
+        cardIndex: data.cardIndex
+      });
     });
 
     // Phase de choix initial terminée
@@ -395,6 +457,18 @@ class GameService {
     this.socket.emit('game:discardDrawn');
   }
 
+  // Brûler une carte
+  burnCard(cardIndex) {
+    console.log('[GameService] 🔥 Brûler carte:', cardIndex);
+    
+    if (!this.isConnected || !this.socket) {
+      this.emit('error', { message: 'Non connecté au serveur', critical: false });
+      return;
+    }
+
+    this.socket.emit('game:burnCard', { cardIndex });
+  }
+
   // Regarder une carte
   peekCard(cardIndex) {
     console.log('[GameService] Regarder carte:', cardIndex);
@@ -405,6 +479,44 @@ class GameService {
     }
 
     this.socket.emit('game:peekCard', { cardIndex });
+  }
+
+  // === POUVOIRS ===
+  
+  // Pouvoir PEEK - Regarder une carte
+  usePowerPeek(targetPlayerId, cardIndex) {
+    console.log('[GameService] 🃏 PEEK:', targetPlayerId, 'carte', cardIndex);
+    
+    if (!this.isConnected || !this.socket) {
+      this.emit('error', { message: 'Non connecté au serveur', critical: false });
+      return;
+    }
+
+    this.socket.emit('game:usePowerPeek', { targetPlayerId, cardIndex });
+  }
+  
+  // Pouvoir EXCHANGE - Échanger 2 cartes
+  usePowerExchange(player1Id, card1Index, player2Id, card2Index) {
+    console.log('[GameService] 🃏 EXCHANGE:', player1Id, card1Index, '↔️', player2Id, card2Index);
+    
+    if (!this.isConnected || !this.socket) {
+      this.emit('error', { message: 'Non connecté au serveur', critical: false });
+      return;
+    }
+
+    this.socket.emit('game:usePowerExchange', { player1Id, card1Index, player2Id, card2Index });
+  }
+  
+  // Pouvoir ADD_CARD - Ajouter une carte
+  usePowerAddCard(targetPlayerId) {
+    console.log('[GameService] 🃏 ADD_CARD:', targetPlayerId);
+    
+    if (!this.isConnected || !this.socket) {
+      this.emit('error', { message: 'Non connecté au serveur', critical: false });
+      return;
+    }
+
+    this.socket.emit('game:usePowerAddCard', { targetPlayerId });
   }
 
   // Annoncer Tamalou

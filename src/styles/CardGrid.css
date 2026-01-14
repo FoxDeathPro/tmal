@@ -1,0 +1,134 @@
+/* CardGrid - Grille universelle pour cartes */
+.card-grid {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+/* Slot de carte */
+.card-grid-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.card-grid-slot.selected {
+  transform: translateY(-8px);
+}
+
+/* ========== LAYOUTS SPÉCIFIQUES ========== */
+
+/* 1 carte : Centrée */
+.card-grid-1 {
+  grid-template-columns: 1fr;
+  max-width: 120px;
+  margin: 0 auto;
+}
+
+/* 2 cartes : Côte à côte */
+.card-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 250px;
+  margin: 0 auto;
+}
+
+/* 3 cartes : Triangle (2 en haut, 1 en bas centrée) */
+.card-grid-3 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  max-width: 250px;
+  margin: 0 auto;
+}
+
+.card-grid-3 .card-grid-slot:nth-child(3) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* 4 cartes : Carré 2x2 */
+.card-grid-4 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  max-width: 250px;
+  margin: 0 auto;
+}
+
+/* 5 cartes : 2x2 + 1 à droite au milieu */
+.card-grid-5 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.card-grid-5 .card-grid-slot:nth-child(1) {
+  grid-column: 1 / 2;
+  grid-row: 1;
+}
+
+.card-grid-5 .card-grid-slot:nth-child(2) {
+  grid-column: 2 / 3;
+  grid-row: 1;
+}
+
+.card-grid-5 .card-grid-slot:nth-child(3) {
+  grid-column: 1 / 2;
+  grid-row: 2;
+}
+
+.card-grid-5 .card-grid-slot:nth-child(4) {
+  grid-column: 2 / 3;
+  grid-row: 2;
+}
+
+.card-grid-5 .card-grid-slot:nth-child(5) {
+  grid-column: 3 / 4;
+  grid-row: 1 / 3; /* Prend les 2 lignes */
+  align-self: center;
+}
+
+/* 6 cartes : 3x2 */
+.card-grid-6 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+/* 7+ cartes : 3 colonnes, auto rows */
+.card-grid-7,
+.card-grid-8,
+.card-grid-9,
+.card-grid-10 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .card-grid {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .card-grid-2,
+  .card-grid-3,
+  .card-grid-4 {
+    max-width: 200px;
+  }
+
+  .card-grid-5,
+  .card-grid-6,
+  .card-grid-7,
+  .card-grid-8,
+  .card-grid-9,
+  .card-grid-10 {
+    max-width: 300px;
+  }
+}

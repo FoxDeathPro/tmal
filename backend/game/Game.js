@@ -1,5 +1,6 @@
 const Deck = require('./Deck');
 const Player = require('./Player');
+const { hasSpecialPower } = require('./cardUtils');
 
 class Game {
   constructor(roomCode, hostSocketId, hostName, options = {}) {
@@ -16,8 +17,18 @@ class Game {
     this.deck = new Deck();
     this.discardPile = [];
     this.currentPlayerIndex = 0;
-    this.turnPhase = 'draw'; // draw, action
+    this.turnPhase = 'draw'; // draw, action, burn
     this.drawnCard = null;
+    
+    // Phase de burn
+    this.burnPhase = false;
+    this.burnTimer = null;
+    this.burnDuration = 5000; // 5 secondes
+    this.lastDiscardedCard = null; // Carte à brûler
+    
+    // Phase de pouvoir
+    this.powerPhase = false;
+    this.activePower = null; // { type, playerSocketId, card }
     
     this.tamalouCalledBy = null;
     this.lastRoundStarted = false;
@@ -214,9 +225,19 @@ class Game {
     this.discardPile.push(oldCard);
     this.drawnCard = null;
     
-    this.nextTurn();
+    // Vérifier si la carte défaussée a un pouvoir spécial
+    const powerType = hasSpecialPower(oldCard);
+    console.log('[Game] 🎴 Carte échangée/défaussée:', oldCard, '- Pouvoir:', powerType);
     
-    return { success: true, discardedCard: oldCard };
+    // NE PAS appeler nextTurn() ici - sera fait après la phase burn (ou power)
+    // this.nextTurn();
+    
+    return { 
+      success: true, 
+      discardedCard: oldCard,
+      hasPower: !!powerType,
+      powerType: powerType
+    };
   }
 
   discardDrawnCard(playerSocketId) {
@@ -232,9 +253,19 @@ class Game {
     const discarded = this.drawnCard;
     this.drawnCard = null;
     
-    this.nextTurn();
+    // Vérifier si la carte a un pouvoir spécial
+    const powerType = hasSpecialPower(discarded);
+    console.log('[Game] 🎴 Carte défaussée:', discarded, '- Pouvoir:', powerType);
     
-    return { success: true, card: discarded };
+    // NE PAS appeler nextTurn() ici - sera fait après la phase burn (ou power)
+    // this.nextTurn();
+    
+    return { 
+      success: true, 
+      card: discarded,
+      hasPower: !!powerType,
+      powerType: powerType
+    };
   }
 
   peekOwnCard(playerSocketId, cardIndex) {
@@ -344,7 +375,10 @@ class Game {
         name: p.name,
         index: p.index,
         handCount: p.hand.length,
-        hand: p.socketId === forSocketId ? p.hand : p.hand.map(() => null),
+        // Envoyer les vraies cartes pour tout le monde (pour l'ordre)
+        // Mais marquer si visible ou non
+        hand: p.hand,
+        cards: p.hand, // Pour compatibilité
         revealedCards: p.socketId === forSocketId ? p.revealedCards : [],
         isReady: this.playersReady.has(p.socketId)
       })),
@@ -389,6 +423,260 @@ class Game {
     
     console.log('[Game] getRoomInfo():', roomInfo);
     return roomInfo;
+  }
+
+  // ===== BURN PHASE =====
+  
+  startBurnPhase(io, card, broadcastCallback) {
+    console.log('[Game] 🔥 Démarrage phase BURN pour carte:', card);
+    this.burnPhase = true;
+    this.lastDiscardedCard = card;
+    this.turnPhase = 'burn';
+    
+    // Envoyer l'événement à tous les joueurs
+    io.to(this.roomCode).emit('game:burnPhaseStart', {
+      card: card,
+      duration: this.burnDuration
+    });
+    
+    // Timer qui arrête la phase burn après 5s + 500ms de délai pour recevoir les cartes
+    this.burnTimer = setTimeout(() => {
+      // Attendre 500ms supplémentaires pour laisser les cartes arriver
+      setTimeout(() => {
+        this.endBurnPhase(io);
+        // Broadcaster le state après la fin
+        if (broadcastCallback) {
+          broadcastCallback();
+        }
+      }, 500);
+    }, this.burnDuration);
+  }
+  
+  endBurnPhase(io, shouldBroadcast = true) {
+    console.log('[Game] 🔥 Fin phase BURN');
+    console.log('[Game] 🔥 currentPlayerIndex avant nextTurn:', this.currentPlayerIndex);
+    
+    if (this.burnTimer) {
+      clearTimeout(this.burnTimer);
+      this.burnTimer = null;
+    }
+    
+    this.burnPhase = false;
+    this.lastDiscardedCard = null;
+    
+    // Envoyer l'événement de fin
+    io.to(this.roomCode).emit('game:burnPhaseEnd');
+    
+    // Passer au tour suivant
+    this.nextTurn();
+    console.log('[Game] 🔥 currentPlayerIndex après nextTurn:', this.currentPlayerIndex);
+    console.log('[Game] 🔥 turnPhase après nextTurn:', this.turnPhase);
+    
+    return { success: true, shouldBroadcast };
+  }
+  
+  burnCard(playerSocketId, cardIndex, io) {
+    console.log('[Game] 🔥 Tentative de burn par', playerSocketId, 'carte index', cardIndex);
+    
+    if (!this.burnPhase) {
+      return { success: false, error: 'Pas en phase burn' };
+    }
+    
+    const player = this.players.find(p => p.socketId === playerSocketId);
+    if (!player) {
+      return { success: false, error: 'Joueur introuvable' };
+    }
+    
+    const burnedCard = player.hand[cardIndex];
+    if (!burnedCard) {
+      return { success: false, error: 'Carte introuvable' };
+    }
+    
+    // Vérifier si la valeur correspond
+    if (burnedCard.value === this.lastDiscardedCard.value) {
+      // ✅ BRÛLÉE !
+      console.log('[Game] ✅ Carte brûlée avec succès !');
+      
+      // Retirer la carte de la main
+      player.hand.splice(cardIndex, 1);
+      
+      // Ajouter à la défausse
+      this.discardPile.push(burnedCard);
+      
+      // Vérifier si la carte brûlée a un pouvoir
+      const powerType = hasSpecialPower(burnedCard);
+      console.log('[Game] 🃏 Carte brûlée avec pouvoir ?', powerType);
+      
+      // Notifier tous les joueurs
+      io.to(this.roomCode).emit('game:cardBurned', {
+        playerSocketId: playerSocketId,
+        playerName: player.name,
+        card: burnedCard,
+        cardIndex: cardIndex
+      });
+      
+      return { 
+        success: true,
+        hasPower: !!powerType,
+        powerType: powerType,
+        playerSocketId: playerSocketId
+      };
+    } else {
+      // ❌ PÉNALITÉ !
+      console.log('[Game] ❌ Mauvaise carte ! Pénalité !');
+      
+      // Piocher une carte de pénalité
+      if (this.deck.cards.length === 0) {
+        this.reshuffleDeck();
+      }
+      const penaltyCard = this.deck.draw();
+      player.hand.push(penaltyCard);
+      
+      // Notifier tous les joueurs
+      io.to(this.roomCode).emit('game:burnFailed', {
+        playerSocketId: playerSocketId,
+        playerName: player.name,
+        attemptedCard: burnedCard,
+        cardIndex: cardIndex
+      });
+      
+      return { 
+        success: false, 
+        error: 'Mauvaise carte ! Pénalité : +1 carte',
+        penalty: true 
+      };
+    }
+  }
+  
+  // ===== POUVOIRS SPÉCIAUX =====
+  
+  // Pouvoir PEEK - Regarder une carte
+  usePowerPeek(playerSocketId, targetPlayerId, cardIndex) {
+    console.log('[Game] 🃏 PEEK:', playerSocketId, '→', targetPlayerId, 'carte', cardIndex);
+    
+    if (!this.powerPhase || !this.activePower) {
+      return { success: false, error: 'Aucun pouvoir actif' };
+    }
+    
+    if (this.activePower.type !== 'PEEK') {
+      return { success: false, error: 'Mauvais type de pouvoir' };
+    }
+    
+    if (this.activePower.playerSocketId !== playerSocketId) {
+      return { success: false, error: 'Ce n\'est pas votre pouvoir' };
+    }
+    
+    const targetPlayer = this.players.find(p => p.socketId === targetPlayerId);
+    if (!targetPlayer) {
+      return { success: false, error: 'Joueur cible introuvable' };
+    }
+    
+    const card = targetPlayer.hand[cardIndex];
+    if (!card) {
+      return { success: false, error: 'Carte introuvable' };
+    }
+    
+    console.log('[Game] ✅ PEEK réussi - Carte:', card);
+    
+    return { 
+      success: true, 
+      card: card,
+      targetPlayerId: targetPlayerId,
+      cardIndex: cardIndex
+    };
+  }
+  
+  // Pouvoir EXCHANGE - Échanger 2 cartes
+  usePowerExchange(playerSocketId, player1Id, card1Index, player2Id, card2Index) {
+    console.log('[Game] 🃏 EXCHANGE:', player1Id, 'carte', card1Index, '↔️', player2Id, 'carte', card2Index);
+    
+    if (!this.powerPhase || !this.activePower) {
+      return { success: false, error: 'Aucun pouvoir actif' };
+    }
+    
+    if (this.activePower.type !== 'EXCHANGE') {
+      return { success: false, error: 'Mauvais type de pouvoir' };
+    }
+    
+    if (this.activePower.playerSocketId !== playerSocketId) {
+      return { success: false, error: 'Ce n\'est pas votre pouvoir' };
+    }
+    
+    const p1 = this.players.find(p => p.socketId === player1Id);
+    const p2 = this.players.find(p => p.socketId === player2Id);
+    
+    if (!p1 || !p2) {
+      return { success: false, error: 'Joueur introuvable' };
+    }
+    
+    const card1 = p1.hand[card1Index];
+    const card2 = p2.hand[card2Index];
+    
+    if (!card1 || !card2) {
+      return { success: false, error: 'Carte introuvable' };
+    }
+    
+    // Échanger les cartes
+    p1.hand[card1Index] = card2;
+    p2.hand[card2Index] = card1;
+    
+    console.log('[Game] ✅ EXCHANGE réussi');
+    
+    return { 
+      success: true,
+      player1Id,
+      card1Index,
+      card1: card1,
+      player2Id,
+      card2Index,
+      card2: card2
+    };
+  }
+  
+  // Pouvoir ADD_CARD - Ajouter une carte à un adversaire
+  usePowerAddCard(playerSocketId, targetPlayerId) {
+    console.log('[Game] 🃏 ADD_CARD:', playerSocketId, '→', targetPlayerId);
+    
+    if (!this.powerPhase || !this.activePower) {
+      return { success: false, error: 'Aucun pouvoir actif' };
+    }
+    
+    if (this.activePower.type !== 'ADD_CARD') {
+      return { success: false, error: 'Mauvais type de pouvoir' };
+    }
+    
+    if (this.activePower.playerSocketId !== playerSocketId) {
+      return { success: false, error: 'Ce n\'est pas votre pouvoir' };
+    }
+    
+    const targetPlayer = this.players.find(p => p.socketId === targetPlayerId);
+    if (!targetPlayer) {
+      return { success: false, error: 'Joueur cible introuvable' };
+    }
+    
+    // Piocher une carte
+    if (this.deck.cards.length === 0) {
+      this.reshuffleDeck();
+    }
+    const drawnCard = this.deck.draw();
+    
+    // L'ajouter au joueur cible
+    targetPlayer.hand.push(drawnCard);
+    
+    console.log('[Game] ✅ ADD_CARD réussi - Carte ajoutée:', drawnCard);
+    
+    return { 
+      success: true,
+      targetPlayerId: targetPlayerId,
+      addedCard: drawnCard
+    };
+  }
+  
+  // Terminer la phase pouvoir
+  endPowerPhase() {
+    console.log('[Game] 🃏 Fin de la phase pouvoir');
+    this.powerPhase = false;
+    this.activePower = null;
   }
 }
 

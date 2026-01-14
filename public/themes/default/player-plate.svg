@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <!-- Gradient bordure bois -->
+    <linearGradient id="woodBorderPlate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c9a66b"/>
+      <stop offset="30%" style="stop-color:#a67c52"/>
+      <stop offset="70%" style="stop-color:#8b6914"/>
+      <stop offset="100%" style="stop-color:#c9a66b"/>
+    </linearGradient>
+    
+    <!-- Glow actif (vert/doré) -->
+    <filter id="activeGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feFlood flood-color="#4ade80" flood-opacity="0.6"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Ombre douce -->
+    <filter id="plateShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  
+  <!-- Groupe principal du plateau -->
+  <g class="plate-group" filter="url(#plateShadow)">
+    <!-- Fond bleu feutre -->
+    <rect x="8" y="8" width="164" height="124" rx="12" ry="12" fill="#0071bc"/>
+    
+    <!-- Bordure bois -->
+    <rect x="8" y="8" width="164" height="124" rx="12" ry="12" 
+          fill="none" stroke="url(#woodBorderPlate)" stroke-width="6"/>
+    
+    <!-- Ligne intérieure décorative -->
+    <rect x="18" y="18" width="144" height="104" rx="8" ry="8" 
+          fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+  </g>
+</svg>

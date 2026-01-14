@@ -1,91 +1,143 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Card from './Card';
 import '../styles/CardSwapAnimation.css';
 
 const CardSwapAnimation = ({ 
-  card, 
-  playerName, 
-  cardIndex, 
-  startPosition, 
-  endPosition, 
+  card,
+  playerName,
+  cardPosition,
+  discardPosition,
+  onPhaseChange,
   onComplete 
 }) => {
-  const [phase, setPhase] = useState('flip'); // flip → move → done
+  console.log('[CardSwapAnimation] 🎴 Carte reçue:', card);
+  console.log('[CardSwapAnimation] 🎴 Carte JSON:', JSON.stringify(card, null, 2));
+  
+  const [phase, setPhase] = useState('flip');
+  
+  // Utiliser des refs pour les callbacks pour éviter les re-renders
+  const onPhaseChangeRef = useRef(onPhaseChange);
+  const onCompleteRef = useRef(onComplete);
+  
+  // Mettre à jour les refs
+  useEffect(() => {
+    onPhaseChangeRef.current = onPhaseChange;
+    onCompleteRef.current = onComplete;
+  }, [onPhaseChange, onComplete]);
 
   useEffect(() => {
-    // Phase 1 : Flip (0.6s)
+    console.log('[CardSwapAnimation] ⏱️ Démarrage des timers (une seule fois)');
+    
+    // Phase 1 : Flip (0.5s) - La carte se retourne
     const flipTimer = setTimeout(() => {
-      setPhase('move');
-    }, 600);
+      setPhase('message');
+      if (onPhaseChangeRef.current) onPhaseChangeRef.current('message');
+    }, 500);
 
-    // Phase 2 : Move (1.5s)
+    // Phase 2 : Message (1.5s) - Afficher le message
+    const messageTimer = setTimeout(() => {
+      setPhase('move');
+      if (onPhaseChangeRef.current) onPhaseChangeRef.current('move');
+    }, 2000); // 500 + 1500
+
+    // Phase 3 : Move (1s) - La carte va vers la défausse
     const moveTimer = setTimeout(() => {
       setPhase('done');
-      if (onComplete) onComplete();
-    }, 2100); // 600ms flip + 1500ms move
+      if (onPhaseChangeRef.current) onPhaseChangeRef.current('done');
+      if (onCompleteRef.current) onCompleteRef.current();
+    }, 3000); // 500 + 1500 + 1000
 
     return () => {
+      console.log('[CardSwapAnimation] 🗑️ Nettoyage des timers');
       clearTimeout(flipTimer);
+      clearTimeout(messageTimer);
       clearTimeout(moveTimer);
     };
-  }, [onComplete]);
+  }, []); // AUCUNE dépendance !
 
   if (phase === 'done') return null;
 
-  return (
-    <AnimatePresence>
-      <motion.div
-        className="card-swap-animation-overlay"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        {/* Carte qui s'anime */}
-        <motion.div
-          className="animated-card-wrapper"
-          initial={{
-            x: startPosition?.x || window.innerWidth / 2,
-            y: startPosition?.y || window.innerHeight / 2,
-            rotateY: 180,
-            scale: 1
-          }}
-          animate={
-            phase === 'flip'
-              ? {
-                  rotateY: 0,
-                  scale: 1.5,
-                  transition: { duration: 0.6, ease: 'easeOut' }
-                }
-              : {
-                  x: endPosition?.x || window.innerWidth / 2,
-                  y: endPosition?.y || 100,
-                  scale: 1,
-                  transition: { duration: 1.5, ease: 'easeInOut' }
-                }
-          }
-        >
-          <Card
-            card={card}
-            isVisible={true}
-            size="medium"
-            showPower={true}
-          />
-        </motion.div>
+  // Position par défaut si non fournie
+  const startX = cardPosition?.x || window.innerWidth / 2;
+  const startY = cardPosition?.y || window.innerHeight * 0.7;
+  const endX = discardPosition?.x || window.innerWidth * 0.6;
+  const endY = discardPosition?.y || window.innerHeight * 0.3;
 
-        {/* Texte informatif */}
-        {phase === 'flip' && (
+  return (
+    <div className="card-swap-overlay">
+      {/* Carte qui se déplace */}
+      <motion.div
+        className="animated-swap-card"
+        initial={{
+          x: startX,
+          y: startY,
+          rotateY: 180,
+          scale: 1,
+          opacity: 1
+        }}
+        animate={
+          phase === 'flip'
+            ? {
+                // Retournement sur place
+                x: startX,
+                y: startY,
+                rotateY: 0,
+                scale: 1.5,
+                opacity: 1,
+                transition: { duration: 0.5, ease: 'easeOut' }
+              }
+            : phase === 'message'
+            ? {
+                // Reste visible pendant le message
+                x: startX,
+                y: startY,
+                rotateY: 0,
+                scale: 1.5,
+                opacity: 1
+              }
+            : {
+                // Va vers la défausse
+                x: endX,
+                y: endY,
+                rotateY: 0,
+                scale: 1,
+                opacity: 1,
+                transition: { duration: 1, ease: 'easeInOut' }
+              }
+        }
+        style={{
+          position: 'fixed',
+          transformStyle: 'preserve-3d',
+          zIndex: 10000
+        }}
+      >
+        <Card
+          card={card}
+          isVisible={true}
+          size="small"
+          showPower={false}
+        />
+      </motion.div>
+
+      {/* Message pendant la phase message */}
+      <AnimatePresence>
+        {phase === 'message' && (
           <motion.div
-            className="swap-info-text"
-            initial={{ opacity: 0, y: -20 }}
+            className="swap-message-banner"
+            initial={{ opacity: 0, y: -30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, y: -30 }}
           >
-            <strong>{playerName}</strong> échange cette carte
+            <strong>{playerName}</strong> défausse{' '}
+            <span className="card-name">
+              {card.value}
+              {card.suit}
+            </span>
           </motion.div>
         )}
-      </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </div>
   );
 };
 

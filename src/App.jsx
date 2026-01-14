@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import LoginScreen from './components/LoginScreen';
 import Lobby from './components/Lobby';
-import GameTable from './components/GameTable';
+// import GameTable from './components/GameTable';
+import TamalouCanvas from './components/TamalouCanvas';
 import gameService from './services/gameService';
 import './styles/App.css';
 
@@ -162,7 +163,13 @@ function App() {
       )}
 
       {currentScreen === 'game' && gameState && (
-        <GameTable 
+        // <GameTable 
+        //   gameState={gameState}
+        //   currentUsername={username}
+        //   gameService={gameService}
+        //   onBackToLobby={handleBackToLobby}
+        // />
+        <TamalouCanvas 
           gameState={gameState}
           currentUsername={username}
           gameService={gameService}

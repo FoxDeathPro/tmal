@@ -344,6 +344,42 @@ function socketHandler(socket, io, gameManager, lobbyManager) {
       });
       
       broadcastGameState(io, game);
+      
+      // Attendre 3s (fin de l'animation)
+      setTimeout(() => {
+        // Si la carte a un pouvoir, activer la phase pouvoir
+        if (result.hasPower) {
+          console.log('[SocketHandler] 🃏 Pouvoir détecté après swap:', result.powerType);
+          
+          // Activer la phase pouvoir
+          game.powerPhase = true;
+          game.turnPhase = 'power';
+          game.activePower = {
+            type: result.powerType,
+            playerSocketId: socket.id,
+            card: result.discardedCard
+          };
+          
+          // Envoyer l'événement de début de pouvoir à tous
+          io.to(game.roomCode).emit('game:powerActivated', {
+            powerType: result.powerType,
+            playerSocketId: socket.id,
+            playerName: game.players.find(p => p.socketId === socket.id)?.name,
+            card: result.discardedCard
+          });
+          
+          broadcastGameState(io, game);
+          
+          // Pas de phase BURN maintenant - elle se fera APRÈS le pouvoir
+        } else {
+          // Pas de pouvoir, démarrer la phase BURN
+          game.startBurnPhase(io, result.discardedCard, () => {
+            broadcastGameState(io, game);
+          });
+          
+          broadcastGameState(io, game);
+        }
+      }, 3000); // Attendre la fin de l'animation
     } catch (error) {
       socket.emit('error', { message: error.message });
     }
@@ -359,6 +395,13 @@ function socketHandler(socket, io, gameManager, lobbyManager) {
       
       const result = game.discardDrawnCard(socket.id);
       
+      console.log('[SocketHandler] 📤 Résultat discardDrawnCard:', {
+        success: result.success,
+        hasPower: result.hasPower,
+        powerType: result.powerType,
+        card: result.card
+      });
+      
       if (!result.success) {
         socket.emit('error', { message: result.error });
         return;
@@ -369,6 +412,86 @@ function socketHandler(socket, io, gameManager, lobbyManager) {
         playerIndex: game.currentPlayerIndex,
         card: result.card
       });
+      
+      broadcastGameState(io, game);
+      
+      // Si la carte a un pouvoir, activer la phase pouvoir
+      if (result.hasPower) {
+        console.log('[SocketHandler] 🃏 Pouvoir détecté:', result.powerType);
+        
+        // Activer la phase pouvoir
+        game.powerPhase = true;
+        game.turnPhase = 'power';
+        game.activePower = {
+          type: result.powerType,
+          playerSocketId: socket.id,
+          card: result.card
+        };
+        
+        // Envoyer l'événement de début de pouvoir à tous
+        io.to(game.roomCode).emit('game:powerActivated', {
+          powerType: result.powerType,
+          playerSocketId: socket.id,
+          playerName: game.players.find(p => p.socketId === socket.id)?.name,
+          card: result.card
+        });
+        
+        broadcastGameState(io, game);
+        
+        // Pas de phase BURN maintenant - elle se fera APRÈS le pouvoir
+      } else {
+        // Pas de pouvoir, démarrer la phase BURN immédiatement
+        game.startBurnPhase(io, result.card, () => {
+          // Broadcaster après la fin de la burn phase
+          broadcastGameState(io, game);
+        });
+      }
+      
+      // Broadcaster le state pendant la burn phase
+      broadcastGameState(io, game);
+    } catch (error) {
+      socket.emit('error', { message: error.message });
+    }
+  });
+
+  socket.on('game:burnCard', ({ cardIndex }) => {
+    try {
+      const game = gameManager.getPlayerGame(socket.id);
+      if (!game) {
+        socket.emit('error', { message: 'Partie introuvable' });
+        return;
+      }
+      
+      const result = game.burnCard(socket.id, cardIndex, io);
+      
+      if (!result.success) {
+        socket.emit('error', { message: result.error });
+        return;
+      }
+      
+      // Si la carte brûlée a un pouvoir, l'activer
+      if (result.hasPower) {
+        console.log('[SocketHandler] 🃏 Carte brûlée avec pouvoir:', result.powerType);
+        
+        // Activer la phase pouvoir
+        game.powerPhase = true;
+        game.turnPhase = 'power';
+        game.activePower = {
+          type: result.powerType,
+          playerSocketId: result.playerSocketId,
+          card: game.discardPile[game.discardPile.length - 1] // La dernière carte défaussée
+        };
+        
+        const player = game.players.find(p => p.socketId === result.playerSocketId);
+        
+        // Envoyer l'événement de début de pouvoir à tous
+        io.to(game.roomCode).emit('game:powerActivated', {
+          powerType: result.powerType,
+          playerSocketId: result.playerSocketId,
+          playerName: player?.name,
+          card: game.activePower.card
+        });
+      }
       
       broadcastGameState(io, game);
     } catch (error) {
@@ -392,6 +515,127 @@ function socketHandler(socket, io, gameManager, lobbyManager) {
       }
       
       socket.emit('game:cardPeeked', { cardIndex, card: result.card });
+    } catch (error) {
+      socket.emit('error', { message: error.message });
+    }
+  });
+
+  // ==================== POUVOIRS ====================
+  
+  socket.on('game:usePowerPeek', ({ targetPlayerId, cardIndex }) => {
+    try {
+      const game = gameManager.getPlayerGame(socket.id);
+      if (!game) {
+        socket.emit('error', { message: 'Partie introuvable' });
+        return;
+      }
+      
+      const result = game.usePowerPeek(socket.id, targetPlayerId, cardIndex);
+      
+      if (!result.success) {
+        socket.emit('error', { message: result.error });
+        return;
+      }
+      
+      console.log('[SocketHandler] 🃏 PEEK réussi - Carte:', result.card);
+      
+      // Envoyer la carte UNIQUEMENT au joueur qui a utilisé le pouvoir
+      socket.emit('game:powerPeekResult', {
+        card: result.card,
+        targetPlayerId: result.targetPlayerId,
+        cardIndex: result.cardIndex
+      });
+      
+      // Terminer la phase pouvoir
+      game.endPowerPhase();
+      
+      // Démarrer la phase BURN avec la carte qui a activé le pouvoir
+      const powerCard = game.discardPile[game.discardPile.length - 1];
+      game.startBurnPhase(io, powerCard, () => {
+        broadcastGameState(io, game);
+      });
+      
+      broadcastGameState(io, game);
+    } catch (error) {
+      socket.emit('error', { message: error.message });
+    }
+  });
+  
+  socket.on('game:usePowerExchange', ({ player1Id, card1Index, player2Id, card2Index }) => {
+    try {
+      const game = gameManager.getPlayerGame(socket.id);
+      if (!game) {
+        socket.emit('error', { message: 'Partie introuvable' });
+        return;
+      }
+      
+      const result = game.usePowerExchange(socket.id, player1Id, card1Index, player2Id, card2Index);
+      
+      if (!result.success) {
+        socket.emit('error', { message: result.error });
+        return;
+      }
+      
+      console.log('[SocketHandler] 🃏 EXCHANGE réussi');
+      
+      // Notifier tous les joueurs de l'échange
+      io.to(game.roomCode).emit('game:powerExchangeResult', {
+        player1Id: result.player1Id,
+        card1Index: result.card1Index,
+        player2Id: result.player2Id,
+        card2Index: result.card2Index
+      });
+      
+      // Terminer la phase pouvoir
+      game.endPowerPhase();
+      
+      // Démarrer la phase BURN avec la carte qui a activé le pouvoir
+      const powerCard = game.discardPile[game.discardPile.length - 1];
+      game.startBurnPhase(io, powerCard, () => {
+        broadcastGameState(io, game);
+      });
+      
+      broadcastGameState(io, game);
+    } catch (error) {
+      socket.emit('error', { message: error.message });
+    }
+  });
+  
+  socket.on('game:usePowerAddCard', ({ targetPlayerId }) => {
+    try {
+      const game = gameManager.getPlayerGame(socket.id);
+      if (!game) {
+        socket.emit('error', { message: 'Partie introuvable' });
+        return;
+      }
+      
+      const result = game.usePowerAddCard(socket.id, targetPlayerId);
+      
+      if (!result.success) {
+        socket.emit('error', { message: result.error });
+        return;
+      }
+      
+      console.log('[SocketHandler] 🃏 ADD_CARD réussi - Carte ajoutée:', result.addedCard);
+      
+      // Notifier tous les joueurs
+      const targetPlayer = game.players.find(p => p.socketId === targetPlayerId);
+      io.to(game.roomCode).emit('game:powerAddCardResult', {
+        targetPlayerId: result.targetPlayerId,
+        targetPlayerName: targetPlayer?.name,
+        // Ne pas envoyer la carte ajoutée (reste cachée)
+      });
+      
+      // Terminer la phase pouvoir
+      game.endPowerPhase();
+      
+      // Démarrer la phase BURN avec la carte qui a activé le pouvoir
+      const powerCard = game.discardPile[game.discardPile.length - 1];
+      game.startBurnPhase(io, powerCard, () => {
+        broadcastGameState(io, game);
+      });
+      
+      broadcastGameState(io, game);
     } catch (error) {
       socket.emit('error', { message: error.message });
     }

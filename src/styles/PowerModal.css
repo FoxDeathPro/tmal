@@ -1,0 +1,221 @@
+/* Overlay */
+.power-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modal */
+.power-modal {
+  background: #2c3e50;
+  border-radius: 20px;
+  border: 4px solid;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Header */
+.power-modal-header {
+  padding: 20px;
+  text-align: center;
+  color: white;
+  border-radius: 16px 16px 0 0;
+}
+
+.power-icon {
+  font-size: 64px;
+  margin-bottom: 10px;
+}
+
+.power-title {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.power-player {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+/* Body */
+.power-modal-body {
+  padding: 30px;
+}
+
+.power-section {
+  margin-bottom: 25px;
+}
+
+.power-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 15px;
+}
+
+/* Players grid */
+.players-grid {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.player-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 15px 20px;
+  background: #34495e;
+  color: white;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.player-btn:hover {
+  background: #405870;
+  transform: translateY(-2px);
+}
+
+.player-btn.selected {
+  background: #3498db;
+  border-color: #fff;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.5);
+}
+
+/* Cards grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+  max-width: 400px;
+}
+
+/* Grille pour 3 cartes (triangle) */
+.cards-grid[data-count="3"] {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.cards-grid[data-count="3"] .card-slot:last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* Grille spéciale pour 4 cartes (2x2) */
+.cards-grid[data-count="4"] {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+/* Grille pour 5 cartes */
+.cards-grid[data-count="5"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Grille pour 6 cartes (2x3) */
+.cards-grid[data-count="6"] {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.card-slot {
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 5px;
+}
+
+.card-slot:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.card-slot.selected {
+  border-color: #3498db;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.5);
+  transform: translateY(-5px);
+}
+
+/* Select */
+.power-select {
+  width: 100%;
+  padding: 12px;
+  background: #34495e;
+  color: white;
+  border: 2px solid #4a5f7f;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.power-select:focus {
+  outline: none;
+  border-color: #3498db;
+}
+
+/* Footer */
+.power-modal-footer {
+  padding: 20px 30px;
+  text-align: center;
+  border-top: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.power-btn-submit {
+  padding: 15px 40px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.power-btn-submit:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.power-btn-submit:disabled {
+  opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .power-modal {
+    max-width: 95%;
+  }
+  
+  .power-icon {
+    font-size: 48px;
+  }
+  
+  .power-title {
+    font-size: 22px;
+  }
+  
+  .player-btn {
+    min-width: 100px;
+    padding: 12px 15px;
+    font-size: 14px;
+  }
+}
